@@ -1,0 +1,11 @@
+services:
+  hudos:
+    build: .
+    ports:
+      - "4177:4177"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 4177
+      HUDOS_API_KEY: ${HUDOS_API_KEY:-}
+      HUDOS_CORS_ORIGINS: ${HUDOS_CORS_ORIGINS:-}
+    restart: unless-stopped

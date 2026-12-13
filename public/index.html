@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050607">
+  <meta name="description" content="HUD-OS — visualize processos, comandos e eventos de agentes como fluxos de partículas em tempo real.">
+  <title>HUD-OS / live flow field</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/hudos-mark.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="screen-frame">
+    <header class="top-rail">
+      <a class="identity" href="#" aria-label="HUD-OS home">
+        <img src="/assets/hudos-mark.svg" alt="" width="30" height="30">
+        <span class="identity-name">HUD<span>·</span>OS</span>
+        <span class="identity-divider"></span>
+        <span class="identity-caption">FLOW TERMINAL / 01</span>
+      </a>
+      <div class="rail-center"><span class="rec-dot"></span><span>LOCAL KERNEL</span><span class="rail-sep">/</span><span id="stream-state">CONNECTING</span></div>
+      <div class="rail-right"><span id="clock">--:--:--</span><span class="rail-sep">/</span><span id="host-label">NODE —</span><button class="icon-action" id="fullscreen-button" type="button" title="Tela cheia" aria-label="Ativar tela cheia"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg></button></div>
+    </header>
+
+    <main class="workbench">
+      <section class="terminal-pane pane" aria-label="Terminal de comandos">
+        <div class="pane-heading"><div><span class="micro-label">01 / INPUT</span><h1>Command line<span class="hot-dot">.</span></h1></div><span class="pane-mark">⌘ K</span></div>
+        <div class="terminal-description">A small, restricted console. No arbitrary shell commands.</div>
+        <div class="terminal-feed" id="terminal-feed" aria-live="polite">
+          <div class="terminal-entry system-entry"><span class="entry-time">09:41:02</span><span class="entry-symbol">↳</span><span class="entry-copy">HUD-OS / local session ready</span></div>
+          <div class="terminal-entry system-entry"><span class="entry-time">09:41:02</span><span class="entry-symbol">↳</span><span class="entry-copy">type <button class="inline-command" data-command="help">help</button> to see available commands</span></div>
+        </div>
+        <form class="command-form" id="command-form" autocomplete="off">
+          <label class="prompt-mark" for="command-input">hud<span>@</span>local <b>›</b></label>
+          <input id="command-input" name="command" type="text" maxlength="240" spellcheck="false" aria-label="Comando local" placeholder="try: sysinfo" autocomplete="off">
+          <button class="submit-command" type="submit" aria-label="Executar comando"><svg viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"/></svg></button>
+        </form>
+        <div class="terminal-tools"><span>QUICK RUN</span><button data-command="sysinfo">sysinfo</button><button data-command="agents">agents</button><button data-command="pulse 0.8">pulse</button></div>
+        <div class="terminal-foot"><span><i class="safe-dot"></i>RESTRICTED MODE</span><span id="command-count">0 COMMANDS</span></div>
+      </section>
+
+      <section class="field-pane" aria-label="Visualização de fluxo de partículas">
+        <canvas id="flow-canvas" aria-label="Campo WebGL de partículas reativo aos eventos" role="img"></canvas>
+        <div class="field-grid" aria-hidden="true"></div>
+        <div class="field-head"><div><span class="micro-label">02 / FLOW FIELD</span><h2>Signal, made visible<span class="hot-dot">.</span></h2></div><button class="field-control" id="pause-button" type="button"><span class="pause-icon">Ⅱ</span><span>PAUSE FIELD</span></button></div>
+        <div class="field-coordinates" aria-hidden="true"><span>FIELD / XY·08</span><span>GPU / SHADER ACTIVE</span></div>
+        <div class="axis-mark axis-top-left" aria-hidden="true"></div><div class="axis-mark axis-top-right" aria-hidden="true"></div><div class="axis-mark axis-bottom-left" aria-hidden="true"></div><div class="axis-mark axis-bottom-right" aria-hidden="true"></div>
+        <div class="field-readout"><span class="readout-key">EVENT DENSITY</span><span class="readout-value" id="density-value">0.00</span><span class="readout-unit">/ SEC</span><span class="readout-sep"></span><span class="readout-key">ACTIVE PARTICLES</span><span class="readout-value" id="particle-value">12,480</span></div>
+        <div class="field-caption"><span class="caption-line"></span><span id="field-caption-text">waiting for signal</span></div>
+        <div class="field-hint"><span class="mouse-mark">⌖</span>MOVE TO DISTURB THE FIELD</div>
+        <div class="fallback-note" id="fallback-note" hidden>WebGL unavailable · using canvas fallback</div>
+      </section>
+
+      <aside class="telemetry-pane pane" aria-label="Métricas do sistema e agentes">
+        <div class="pane-heading telemetry-title"><div><span class="micro-label">03 / TELEMETRY</span><h2>System trace<span class="hot-dot">.</span></h2></div><span class="live-mark"><i></i>LIVE</span></div>
+        <div class="metric-block"><div class="metric-head"><span>CPU LOAD</span><span class="metric-reading"><b id="cpu-value">—</b><small>%</small></span></div><div class="meter cpu-meter"><span id="cpu-bar"></span></div><div class="metric-foot"><span id="cpu-detail">0.00 avg / — cores</span><span>HOST</span></div></div>
+        <div class="metric-block"><div class="metric-head"><span>MEMORY</span><span class="metric-reading"><b id="memory-value">—</b><small>%</small></span></div><div class="meter memory-meter"><span id="memory-bar"></span></div><div class="metric-foot"><span id="memory-detail">— / — GB</span><span>RAM</span></div></div>
+        <div class="metric-block runtime-block"><div class="metric-head"><span>PROCESS / HUD-OS</span><span class="runtime-live"><i></i>RUNNING</span></div><div class="runtime-row"><span>PID</span><b id="process-pid">—</b><span>RSS</span><b id="process-rss">—</b></div><div class="runtime-row"><span>UPTIME</span><b id="uptime-value">—</b><span>PLATFORM</span><b id="platform-value">—</b></div></div>
+        <div class="agents-block"><div class="agents-head"><span class="micro-label">AGENT BUS</span><span class="agents-counter"><b id="agent-count">00</b> / 03</span></div><div class="agent-list" id="agent-list"></div><div class="agent-note"><span class="note-star">✳</span><span>Demo agents emit visual telemetry only.<br>No model is called from this console.</span></div></div>
+      </aside>
+    </main>
+
+    <footer class="bottom-rail">
+      <div class="event-stream"><span class="micro-label stream-label">04 / EVENT STREAM</span><div class="stream-items" id="stream-items"><span class="stream-empty">NO EVENTS YET — RUN A COMMAND OR POST TO /API/EVENTS</span></div></div>
+      <div class="legend"><span><i class="legend-dot dot-command"></i>COMMAND</span><span><i class="legend-dot dot-agent"></i>AGENT</span><span><i class="legend-dot dot-api"></i>API</span><span class="legend-divider"></span><span class="gpu-label"><i></i>GPGPU / WEBGL</span></div>
+    </footer>
+  </div>
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+</body>
+</html>

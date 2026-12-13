@@ -1,0 +1,15 @@
+{
+  "name": "hudos-flow-terminal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A full-screen telemetry terminal with a shader-driven particle field.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "previews": "python3 scripts/create_previews.py"
+  }
+}
